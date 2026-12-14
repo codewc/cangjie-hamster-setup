@@ -48,37 +48,49 @@
 
 ## 2. 仓库文件说明
 
-| 文件 | 用途 | 目标位置 |
-|---|---|---|
-| `files/rime/cangjie5.custom.yaml` | 仓颉5 方案补丁（词典/通配/排序/注释/关反查） | Mac: `~/Library/Rime/`；iOS: `Rime/` |
-| `files/rime/cangjie5_8105.dict.yaml` | 8105 子集仓颉码表（按字频） | Mac: `~/Library/Rime/`；iOS: `Rime/` |
-| `files/rime/lua/cangjie5_comment.lua` | 含 z 时显示完整字根注释（Lua filter） | Mac: `~/Library/Rime/lua/`；iOS: `Rime/lua/` |
-| `files/hamster/hamster_keyboards.yaml` | 仓颉键盘布局（iOS Hamster） | iOS: `Rime/hamster_keyboards.yaml` |
-| `files/hamster/hamster_color_schemas.yaml` | 配色方案（iOS Hamster） | iOS: `Rime/hamster_color_schemas.yaml` |
-| `files/hamster/hamster.custom.yaml` | Hamster 综合配置快照（含配色+键盘+useKeyboardType） | iOS: `Rime/hamster.custom.yaml` |
+### 2.1 文件映射矩阵（仓库 / Mac / iOS）
 
-> 注意：`hamster.*` 文件是 iOS 仓输入法专用，Mac（Squirrel）不需要。
+| 仓库文件 | Mac（Squirrel） | iPhone（Hamster） | 必须 | 用途 |
+|---|---|---|---:|---|
+| `files/rime/cangjie5.custom.yaml` | `~/Library/Rime/cangjie5.custom.yaml` | `Rime/cangjie5.custom.yaml` | 是 | 仓颉5 方案补丁（词典/通配/排序/注释/关反查） |
+| `files/rime/cangjie5_8105.dict.yaml` | `~/Library/Rime/cangjie5_8105.dict.yaml` | `Rime/cangjie5_8105.dict.yaml` | 是 | 8105 子集仓颉码表（按字频） |
+| `files/rime/lua/cangjie5_comment.lua` | `~/Library/Rime/lua/cangjie5_comment.lua` | `Rime/lua/cangjie5_comment.lua` | 是 | 含 z 时显示完整字根注释（Lua filter） |
+| `files/hamster/hamster_keyboards.yaml` | （不需要） | `Rime/hamster_keyboards.yaml` | 否 | iOS 仓颉键盘布局 |
+| `files/hamster/hamster_color_schemas.yaml` | （不需要） | `Rime/hamster_color_schemas.yaml` | 否 | iOS 配色方案 |
+| `files/hamster/hamster.custom.yaml` | （不需要） | `Rime/hamster.custom.yaml` | 否 | iOS Hamster 综合配置快照 |
+
+> `hamster.*` 为 iOS 仓输入法专用；Mac 仅需 `files/rime/`。
+
+### 2.2 变更前后对比（本次实测/统计）
+
+| 项目 | 变更前 | 变更后 | 说明 |
+|---|---:|---:|---|
+| 词典范围 | 全量 cangjie5（约 75150 单字 / 79272 条） | 8105 子集（8060 字 / 8773 条） | 以常用字为主，减少候选噪音与体积 |
+| `prism` 体积（手机，开启 z 通配） | ~7.46 MB (`cangjie5.prism.bin`) | ~0.98~1.03 MB (`cangjie5_8105.prism.bin`) | 体积显著下降 |
+| `table` 体积（手机） | ~1.84 MB | ~0.23~0.24 MB | 词典缩小带来构建产物缩小 |
+| 排序 | 原始/可能受动态调频影响 | 固定按大陆字频（`sort: by_weight`） | 更稳定可预期 |
+| 漏码输入 | 原生 `speller/wildcard` 不可用 | `z` 通配（derive 规则）可用 | 同方案内联混合候选 |
+| 反查混入 | 可能出现拼音反查候选 | 已关闭反查 | 解决 `k` 出现 `開` 等混入问题 |
 
 ---
 
 ## 3. 核心配置（可直接复用）
 
-### 3.1 `cangjie5.custom.yaml`（关键点）
+### 3.1 `cangjie5.custom.yaml` 配置差异（相对默认）
 
-- 使用 8105 词典：`translator/dictionary: cangjie5_8105`
-- 关闭动态调频：`enable_sentence/user_dict/encoder/encode_commit_history = false`
-- 保留补全：`enable_completion: true`
-- 开启提示：`spelling_hints: 5`
-- 注释字根映射：`comment_format`（a~z -> 日月金木…）
-- z 通配（6 条 derive 规则）
-- Lua 过滤器：`lua_filter@*cangjie5_comment`
-- 关闭反查（关键）：
-
-```yaml
-engine/translators:
-  - punct_translator
-  - table_translator
-```
+| 配置项 | 本次设置 | 原因 |
+|---|---|---|
+| `translator/dictionary` | `cangjie5_8105` | 使用 8105 常用字子集，减少候选噪音与构建体积 |
+| `translator/enable_sentence` | `false` | 单字方案，不需要句子组成 |
+| `translator/enable_user_dict` | `false` | 固定排序，避免候选随使用习惯漂移 |
+| `translator/enable_encoder` | `false` | 关闭自动编码/造词影响 |
+| `translator/encode_commit_history` | `false` | 关闭历史上屏影响排序 |
+| `translator/enable_completion` | `true` | 保留补全提示（输入不完整时仍可联想） |
+| `translator/spelling_hints` | `5` | 显示编码提示（配合字根注释） |
+| `translator/comment_format` | `xlit|abcdefghijklmnopqrstuvwxyz~|日月金木...` | 将编码注释映射为仓颉字根 |
+| `speller/algebra` | 6 条 `derive` 规则（z 通配） | 支持漏 1 码输入（原生 wildcard 在此环境不可用） |
+| `engine/filters/+` | `lua_filter@*cangjie5_comment` | 含 `z` 时显示“后续提示〔完整字根〕” |
+| `engine/translators` | `punct_translator` + `table_translator` | **关闭 `reverse_lookup_translator`**，避免拼音反查混入候选（如 `k` 出现 `開`） |
 
 ### 3.2 z 通配规则（当前版本）
 
