@@ -1,0 +1,294 @@
+# Hamster 自定义配置（仓颉）- 自动生成
+# 包含：配色主题 + 仓颉键盘布局（字根主显、字母下方副显、紧凑清晰）
+
+toolbar:
+  displayCommentOfCandidate: true
+
+keyboard:
+  useKeyboardType: "仓颉"
+
+# iOS 仓输入法（Hamster）配色方案合集 - 仓颉
+# 颜色格式：BGR / ABGR（0xAABBGGRR），不是常见 RGB
+# 用法：导入到仓输入法配色配置（Keyboard.colorSchemas）中，按喜好选择
+
+colorSchemas:
+  - schemaName: light_clean_cangjie
+    name: 浅色清爽・蓝
+    author: OpenCode
+    back_color: 0xFAF7F5                # RGB #F5F7FA
+    button_back_color: 0xFFFFFF          # RGB #FFFFFF
+    button_pressed_back_color: 0xF0EBE8  # RGB #E8EBF0
+    button_front_color: 0x29231F         # RGB #1F2329
+    button_pressed_front_color: 0x29231F
+    button_swipe_front_color: 0x99918A   # RGB #8A9199
+    corner_radius: 8
+    border_color: 0xE8E1DC               # RGB #DCE1E8
+    text_color: 0x73665C                 # RGB #5C6673
+    hilited_candidate_back_color: 0xFFF2EA   # RGB #EAF2FF
+    hilited_candidate_text_color: 0xEB6F2F   # RGB #2F6FEB
+    hilited_comment_text_color: 0xD68F5B    # RGB #5B8FD6
+    hilited_candidate_label_color: 0xEB6F2F
+    candidate_text_color: 0x69594E       # RGB #4E5969
+    comment_text_color: 0x9C9086         # RGB #86909C
+    label_color: 0xB3A298                # RGB #98A2B3
+
+  - schemaName: warm_paper_cangjie
+    name: 暖白纸感・橙
+    author: OpenCode
+    back_color: 0xF2F7FB                # RGB #FBF7F2
+    button_back_color: 0xFFFFFF
+    button_pressed_back_color: 0xE2EAF0  # RGB #F0EAE2
+    button_front_color: 0x2B333A         # RGB #3A332B
+    button_pressed_front_color: 0x2B333A
+    button_swipe_front_color: 0x86909A   # RGB #9A9086
+    corner_radius: 8
+    border_color: 0xD2DDE6               # RGB #E6DDD2
+    text_color: 0x58626B                 # RGB #6B6258
+    hilited_candidate_back_color: 0xDDEBF3   # RGB #F3EBDD
+    hilited_candidate_text_color: 0x2C5CB8   # RGB #B85C2C
+    hilited_comment_text_color: 0x527AC0    # RGB #C07A52
+    hilited_candidate_label_color: 0x2C5CB8
+    candidate_text_color: 0x4B535A       # RGB #5A534B
+    comment_text_color: 0x7A848C         # RGB #8C847A
+    label_color: 0x939EA7                # RGB #A79E93
+
+  - schemaName: mint_cangjie
+    name: 薄荷清新・绿
+    author: OpenCode
+    back_color: 0xF8FAF3                # RGB #F3FAF8
+    button_back_color: 0xFFFFFF
+    button_pressed_back_color: 0xEEF2E6  # RGB #E6F2EE
+    button_front_color: 0x2A2D1F         # RGB #1F2D2A
+    button_pressed_front_color: 0x2A2D1F
+    button_swipe_front_color: 0x91967F   # RGB #7F9691
+    corner_radius: 8
+    border_color: 0xE2E7D7               # RGB #D7E7E2
+    text_color: 0x6C705E                 # RGB #5E706C
+    hilited_candidate_back_color: 0xEFF5E4   # RGB #E4F5EF
+    hilited_candidate_text_color: 0x728F1F   # RGB #1F8F72
+    hilited_comment_text_color: 0x8EA74F    # RGB #4FA78E
+    hilited_candidate_label_color: 0x728F1F
+    candidate_text_color: 0x5B5F4E       # RGB #4E5F5B
+    comment_text_color: 0x949787         # RGB #879794
+    label_color: 0xA6AA9A                # RGB #9AAAA6
+
+  - schemaName: fog_gray_cangjie
+    name: 雾灰简约・灰蓝
+    author: OpenCode
+    back_color: 0xF5F3F2                # RGB #F2F3F5
+    button_back_color: 0xFDFDFC          # RGB #FCFCFD
+    button_pressed_back_color: 0xEDE9E7  # RGB #E7E9ED
+    button_front_color: 0x362F2A         # RGB #2A2F36
+    button_pressed_front_color: 0x362F2A
+    button_swipe_front_color: 0x9D938C   # RGB #8C939D
+    corner_radius: 8
+    border_color: 0xE3DCD8               # RGB #D8DCE3
+    text_color: 0x786D66                 # RGB #666D78
+    hilited_candidate_back_color: 0xF3EFED   # RGB #EDEFF3
+    hilited_candidate_text_color: 0xD86F3A   # RGB #3A6FD8
+    hilited_comment_text_color: 0xC78F6A    # RGB #6A8FC7
+    hilited_candidate_label_color: 0xD86F3A
+    candidate_text_color: 0x665C55       # RGB #555C66
+    comment_text_color: 0x99908A         # RGB #8A9099
+    label_color: 0xB0A7A0                # RGB #A0A7B0
+
+  - schemaName: dark_cangjie
+    name: 深色护眼・蓝
+    author: OpenCode
+    back_color: 0x241F1C                # RGB #1C1F24
+    button_back_color: 0x362F2A          # RGB #2A2F36
+    button_pressed_back_color: 0x4B413A  # RGB #3A414B
+    button_front_color: 0xEDEAE8         # RGB #E8EAED
+    button_pressed_front_color: 0xEDEAE8
+    button_swipe_front_color: 0xAEA39A   # RGB #9AA3AE
+    corner_radius: 8
+    border_color: 0x48403A               # RGB #3A4048
+    text_color: 0xD6CEC8                 # RGB #C8CED6
+    hilited_candidate_back_color: 0x4A3A2F   # RGB #2F3A4A
+    hilited_candidate_text_color: 0xFFB07D   # RGB #7DB0FF
+    hilited_comment_text_color: 0xFFC29B    # RGB #9BC2FF
+    hilited_candidate_label_color: 0xFFB07D
+    candidate_text_color: 0xE1DAD5       # RGB #D5DAE1
+    comment_text_color: 0xAEA298         # RGB #98A2AE
+    label_color: 0xA5998F                # RGB #8F99A5
+
+
+# iOS 仓输入法（Hamster）自定义键盘布局 - 仓颉（紧凑/职责清晰）
+# 主显示：仓颉字根；副显示：英文字母（下方）
+# 用法：合并到 hamster.custom.yaml 的 keyboards 中，或在 App 自定义键盘中导入
+
+  - schemaName: cangjie_forest_male
+    name: 仓颉·森林探险(男生)
+    author: OpenCode
+    back_color: 0xFFE9F0E6
+    button_back_color: 0xFFF7FAF5
+    button_pressed_back_color: 0xFFDCE8D7
+    button_front_color: 0xFF2B3D31
+    button_pressed_front_color: 0xFF2B3D31
+    button_swipe_front_color: 0xFF6E8A73
+    button_swipe_pressed_front_color: 0xFF355E45
+    corner_radius: 8
+    border_color: 0xFFCAD8C5
+    text_color: 0xFF2B3D31
+    hilited_candidate_back_color: 0xFFD7E8D2
+    hilited_candidate_text_color: 0xFF2F6B45
+    hilited_comment_text_color: 0xFF4E7A5A
+    candidate_text_color: 0xFF2B3D31
+    comment_text_color: 0xFF6E8A73
+
+keyboards:
+  - name: "仓颉"
+    isPrimary: true
+    buttonInsets: { left: 2, right: 2, top: 3, bottom: 3 }
+    rowHeight: 44
+    rows:
+      - rowHeight: { portrait: 44, landscape: 38 }
+        keys:
+          - action: { character: { char: q } }
+            label: "手"
+            swipe:
+              - { direction: down, action: { character: { char: q } }, label: "q", display: true }
+          - action: { character: { char: w } }
+            label: "田"
+            swipe:
+              - { direction: down, action: { character: { char: w } }, label: "w", display: true }
+          - action: { character: { char: e } }
+            label: "水"
+            swipe:
+              - { direction: down, action: { character: { char: e } }, label: "e", display: true }
+          - action: { character: { char: r } }
+            label: "口"
+            swipe:
+              - { direction: down, action: { character: { char: r } }, label: "r", display: true }
+          - action: { character: { char: t } }
+            label: "廿"
+            swipe:
+              - { direction: down, action: { character: { char: t } }, label: "t", display: true }
+          - action: { character: { char: y } }
+            label: "卜"
+            swipe:
+              - { direction: down, action: { character: { char: y } }, label: "y", display: true }
+          - action: { character: { char: u } }
+            label: "山"
+            swipe:
+              - { direction: down, action: { character: { char: u } }, label: "u", display: true }
+          - action: { character: { char: i } }
+            label: "戈"
+            swipe:
+              - { direction: down, action: { character: { char: i } }, label: "i", display: true }
+          - action: { character: { char: o } }
+            label: "人"
+            swipe:
+              - { direction: down, action: { character: { char: o } }, label: "o", display: true }
+          - action: { character: { char: p } }
+            label: "心"
+            swipe:
+              - { direction: down, action: { character: { char: p } }, label: "p", display: true }
+      - rowHeight: { portrait: 44, landscape: 38 }
+        keys:
+          - action: { characterMargin: { char: a } }
+            width: available
+          - action: { character: { char: a } }
+            label: "日"
+            swipe:
+              - { direction: down, action: { character: { char: a } }, label: "a", display: true }
+          - action: { character: { char: s } }
+            label: "尸"
+            swipe:
+              - { direction: down, action: { character: { char: s } }, label: "s", display: true }
+          - action: { character: { char: d } }
+            label: "木"
+            swipe:
+              - { direction: down, action: { character: { char: d } }, label: "d", display: true }
+          - action: { character: { char: f } }
+            label: "火"
+            swipe:
+              - { direction: down, action: { character: { char: f } }, label: "f", display: true }
+          - action: { character: { char: g } }
+            label: "土"
+            swipe:
+              - { direction: down, action: { character: { char: g } }, label: "g", display: true }
+          - action: { character: { char: h } }
+            label: "竹"
+            swipe:
+              - { direction: down, action: { character: { char: h } }, label: "h", display: true }
+          - action: { character: { char: j } }
+            label: "十"
+            swipe:
+              - { direction: down, action: { character: { char: j } }, label: "j", display: true }
+          - action: { character: { char: k } }
+            label: "大"
+            swipe:
+              - { direction: down, action: { character: { char: k } }, label: "k", display: true }
+          - action: { character: { char: l } }
+            label: "中"
+            swipe:
+              - { direction: down, action: { character: { char: l } }, label: "l", display: true }
+          - action: { characterMargin: { char: l } }
+            width: available
+      - rowHeight: { portrait: 44, landscape: 38 }
+        keys:
+          - action: { keyboardType: classifySymbolic }
+            width: { percentage: 0.13 }
+            label: "符号"
+          - action: { characterMargin: { char: z } }
+            width: available
+          - action: { character: { char: z } }
+            label: "重"
+            swipe:
+              - { direction: down, action: { character: { char: z } }, label: "z", display: true }
+          - action: { character: { char: x } }
+            label: "難"
+            swipe:
+              - { direction: down, action: { character: { char: x } }, label: "x", display: true }
+          - action: { character: { char: c } }
+            label: "金"
+            swipe:
+              - { direction: down, action: { character: { char: c } }, label: "c", display: true }
+          - action: { character: { char: v } }
+            label: "女"
+            swipe:
+              - { direction: down, action: { character: { char: v } }, label: "v", display: true }
+          - action: { character: { char: b } }
+            label: "月"
+            swipe:
+              - { direction: down, action: { character: { char: b } }, label: "b", display: true }
+          - action: { character: { char: n } }
+            label: "弓"
+            swipe:
+              - { direction: down, action: { character: { char: n } }, label: "n", display: true }
+          - action: { character: { char: m } }
+            label: "一"
+            swipe:
+              - { direction: down, action: { character: { char: m } }, label: "m", display: true }
+          - action: { characterMargin: { char: m } }
+            width: available
+          - action: backspace
+            width: { percentage: 0.13 }
+            label: "⌫"
+            swipe:
+              - { direction: up, action: { shortcutCommand: "#重输" }, label: "重输", display: true }
+      - rowHeight: { portrait: 44, landscape: 38 }
+        keys:
+          - action: { keyboardType: numericNineGrid }
+            width: { percentage: 0.15 }
+            label: "123"
+          - action: space
+            width: available
+            label:
+              loadingText: "仓输入法"
+              text: "空格"
+            swipe:
+              - { direction: left, action: { shortcutCommand: "#左移" }, display: false }
+              - { direction: right, action: { shortcutCommand: "#右移" }, display: false }
+          - action: { character: { char: "," } }
+            width: { percentage: 0.10 }
+            label: "，"
+            swipe:
+              - { direction: up, action: { character: { char: "。" } }, label: "。", display: true }
+          - action: { keyboardType: alphabetic }
+            width: { percentage: 0.12 }
+            label: "ABC"
+          - action: enter
+            width: { percentage: 0.18 }
+            label: "换行"

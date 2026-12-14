@@ -1,0 +1,156 @@
+# iOS 仓输入法（Hamster）自定义键盘布局 - 仓颉（紧凑/职责清晰）
+# 主显示：仓颉字根；副显示：英文字母（下方）
+# 用法：合并到 hamster.custom.yaml 的 keyboards 中，或在 App 自定义键盘中导入
+
+keyboards:
+  - name: "仓颉"
+    isPrimary: true
+    buttonInsets: { left: 2, right: 2, top: 3, bottom: 3 }
+    rowHeight: { portrait: 46, landscape: 40 }
+    rows:
+      - keys:
+          - action: { character: { char: q } }
+            label: "手"
+            swipe:
+              - { direction: down, action: { character: { char: q } }, label: "q", display: true }
+          - action: { character: { char: w } }
+            label: "田"
+            swipe:
+              - { direction: down, action: { character: { char: w } }, label: "w", display: true }
+          - action: { character: { char: e } }
+            label: "水"
+            swipe:
+              - { direction: down, action: { character: { char: e } }, label: "e", display: true }
+          - action: { character: { char: r } }
+            label: "口"
+            swipe:
+              - { direction: down, action: { character: { char: r } }, label: "r", display: true }
+          - action: { character: { char: t } }
+            label: "廿"
+            swipe:
+              - { direction: down, action: { character: { char: t } }, label: "t", display: true }
+          - action: { character: { char: y } }
+            label: "卜"
+            swipe:
+              - { direction: down, action: { character: { char: y } }, label: "y", display: true }
+          - action: { character: { char: u } }
+            label: "山"
+            swipe:
+              - { direction: down, action: { character: { char: u } }, label: "u", display: true }
+          - action: { character: { char: i } }
+            label: "戈"
+            swipe:
+              - { direction: down, action: { character: { char: i } }, label: "i", display: true }
+          - action: { character: { char: o } }
+            label: "人"
+            swipe:
+              - { direction: down, action: { character: { char: o } }, label: "o", display: true }
+          - action: { character: { char: p } }
+            label: "心"
+            swipe:
+              - { direction: down, action: { character: { char: p } }, label: "p", display: true }
+      - keys:
+          - action: { characterMargin: { char: a } }
+            width: available
+          - action: { character: { char: a } }
+            label: "日"
+            swipe:
+              - { direction: down, action: { character: { char: a } }, label: "a", display: true }
+          - action: { character: { char: s } }
+            label: "尸"
+            swipe:
+              - { direction: down, action: { character: { char: s } }, label: "s", display: true }
+          - action: { character: { char: d } }
+            label: "木"
+            swipe:
+              - { direction: down, action: { character: { char: d } }, label: "d", display: true }
+          - action: { character: { char: f } }
+            label: "火"
+            swipe:
+              - { direction: down, action: { character: { char: f } }, label: "f", display: true }
+          - action: { character: { char: g } }
+            label: "土"
+            swipe:
+              - { direction: down, action: { character: { char: g } }, label: "g", display: true }
+          - action: { character: { char: h } }
+            label: "竹"
+            swipe:
+              - { direction: down, action: { character: { char: h } }, label: "h", display: true }
+          - action: { character: { char: j } }
+            label: "十"
+            swipe:
+              - { direction: down, action: { character: { char: j } }, label: "j", display: true }
+          - action: { character: { char: k } }
+            label: "大"
+            swipe:
+              - { direction: down, action: { character: { char: k } }, label: "k", display: true }
+          - action: { character: { char: l } }
+            label: "中"
+            swipe:
+              - { direction: down, action: { character: { char: l } }, label: "l", display: true }
+          - action: { characterMargin: { char: l } }
+            width: available
+      - keys:
+          - action: { keyboardType: classifySymbolic }
+            width: { percentage: 0.13 }
+            label: "符号"
+          - action: { characterMargin: { char: z } }
+            width: available
+          - action: { character: { char: z } }
+            label: "重"
+            swipe:
+              - { direction: down, action: { character: { char: z } }, label: "z", display: true }
+          - action: { character: { char: x } }
+            label: "難"
+            swipe:
+              - { direction: down, action: { character: { char: x } }, label: "x", display: true }
+          - action: { character: { char: c } }
+            label: "金"
+            swipe:
+              - { direction: down, action: { character: { char: c } }, label: "c", display: true }
+          - action: { character: { char: v } }
+            label: "女"
+            swipe:
+              - { direction: down, action: { character: { char: v } }, label: "v", display: true }
+          - action: { character: { char: b } }
+            label: "月"
+            swipe:
+              - { direction: down, action: { character: { char: b } }, label: "b", display: true }
+          - action: { character: { char: n } }
+            label: "弓"
+            swipe:
+              - { direction: down, action: { character: { char: n } }, label: "n", display: true }
+          - action: { character: { char: m } }
+            label: "一"
+            swipe:
+              - { direction: down, action: { character: { char: m } }, label: "m", display: true }
+          - action: { characterMargin: { char: m } }
+            width: available
+          - action: backspace
+            width: { percentage: 0.13 }
+            label: "⌫"
+            swipe:
+              - { direction: up, action: { shortcutCommand: "#重输" }, label: "重输", display: true }
+      - keys:
+          - action: { keyboardType: numericNineGrid }
+            width: { percentage: 0.15 }
+            label: "123"
+          - action: space
+            width: available
+            label:
+              loadingText: "仓输入法"
+              text: "空格"
+            swipe:
+              - { direction: left, action: { shortcutCommand: "#左移" }, display: false }
+              - { direction: right, action: { shortcutCommand: "#右移" }, display: false }
+          - action: { character: { char: "," } }
+            width: { percentage: 0.10 }
+            label: "，"
+            swipe:
+              - { direction: up, action: { character: { char: "。" } }, label: "。", display: true }
+          - action: { keyboardType: alphabetic }
+            width: { percentage: 0.12 }
+            label: "ABC"
+          - action: enter
+            width: { percentage: 0.18 }
+            label: "换行"
