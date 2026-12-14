@@ -1,109 +1,77 @@
 # iOS 仓输入法 (Hamster) + macOS 鼠须管 (Squirrel) 仓颉5 配置记录
 
-> 目的：记录本次为 iPhone（仓输入法/Hamster）配置仓颉5输入方案与键盘的全过程改动，便于人和 AI 后续复用、排错、恢复。  
-> 日期：2026-12-14（会话整理）  
-> 范围：**不包含皮肤包背景图同步**（仅保留配色方案与键盘/方案配置）。
+> 记录本次为 iPhone（仓输入法/Hamster）和 Mac（鼠须管/Squirrel）配置仓颉5 输入方案的改动，便于人和 AI 后续复用、排错、恢复。  
+> 日期：2026-12-14  
+> 状态：**可用（手机+Mac 已同步）**  
+> 说明：**不包含皮肤包背景图**（仅包含配色方案、键盘布局、Rime 方案配置）。
 
 ---
 
-## 1. 最终状态（当前生效目标）
+## 目录
 
-### 1.1 输入方案（手机 + Mac 同步）
+- [1. 最终效果](#1-最终效果)
+- [2. 仓库文件说明](#2-仓库文件说明)
+- [3. 核心配置（可直接复用）](#3-核心配置可直接复用)
+- [4. 恢复步骤（Mac / iPhone）](#4-恢复步骤mac--iphone)
+- [5. 验证清单](#5-验证清单)
+- [6. 排错记录（本次实际踩坑）](#6-排错记录本次实际踩坑)
+- [7. AI 快速恢复指令](#7-ai-快速恢复指令)
+
+---
+
+## 1. 最终效果
+
+### 1.1 输入方案（Rime / 仓颉5）
 - 方案：`cangjie5`（仓颉五代）
-- 词典：`cangjie5_8105.dict.yaml`（通用规范汉字 8105 子集，按大陆字频排序）
-- 排序：固定按字频（`sort: by_weight`），关闭用户词动态调频
-- 通配（漏码）：使用 `z` 作为通配符（`derive` 规则），支持 1 个缺失码位（不含首码）
-- 反查：**已关闭** `reverse_lookup_translator`（避免拼音反查混入候选、影响字序）
-- 注释：输入包含 `z` 时显示 `后续字根提示〔完整字根〕`；不含 `z` 时保持原有后续字根提示
+- 词典：`cangjie5_8105.dict.yaml`
+  - 基于通用规范汉字（8105）筛选
+  - 单字条目：`8773`
+  - `sort: by_weight`（按大陆字频权重固定排序）
+- 通配（漏码）：使用 `z` 作为通配符（`speller/algebra` derive 规则）
+  - 支持 1 个漏码位（中间位，不替首码）
+  - 同方案内联生效（输入时直接混合候选）
+- 反查：**关闭** `reverse_lookup_translator`（避免拼音反查混入候选、影响字序）
+- 注释显示（Lua）：
+  - 输入**包含 `z`**：显示 `后续字根提示〔完整字根〕`（或完整字根）
+  - 输入**不包含 `z`**：保留 Rime 默认后续字根提示
 
-### 1.2 iOS 仓输入法键盘（Hamster）
-- 自定义键盘名：`仓颉`
-- 按键显示：主显示仓颉字根，字母小号显示在下方（`swipe down display: true`）
-- 布局风格：紧凑清晰（`buttonInsets` 缩小、底行职责明确）
+### 1.2 iOS 仓输入法（Hamster）键盘
+- 布局名：`仓颉`
+- 按键：主显仓颉字根，字母副显在下方
+- 风格：紧凑清晰（小间距、底行职责明确）
 - 底行：`123 / 空格(左滑=左移,右滑=右移) / ，(上滑=。) / ABC / 换行`
 - 退格：上滑“重输”
-- 配色：已配置多套（含 `cangjie_forest_male` 森林男生风配色）
+- 配色：包含多套浅色方案 + `仓颉·森林探险(男生)`（森林绿配色，无背景图）
 
 ---
 
-## 2. 关键改动清单（What changed）
+## 2. 仓库文件说明
 
-### 2.1 手机（Hamster / Rime）
-- 新增/替换 `Rime/cangjie5_8105.dict.yaml`（8105 子集 + 频率权重）
-- 修改 `Rime/cangjie5.custom.yaml`（词典、通配、排序、注释、关闭反查、挂 lua filter）
-- 新增 `Rime/lua/cangjie5_comment.lua`（含 z 时显示完整字根）
-- 修改 `Rime/hamster_keyboards.yaml`（仓颉键盘布局）
-- 修改 `Rime/hamster_color_schemas.yaml`（配色方案，含森林男生风）
-- 修改 `Rime/hamster.custom.yaml`（`keyboard.useKeyboardType: "仓颉"`、配色、键盘）
+| 文件 | 用途 | 目标位置 |
+|---|---|---|
+| `files/rime/cangjie5.custom.yaml` | 仓颉5 方案补丁（词典/通配/排序/注释/关反查） | Mac: `~/Library/Rime/`；iOS: `Rime/` |
+| `files/rime/cangjie5_8105.dict.yaml` | 8105 子集仓颉码表（按字频） | Mac: `~/Library/Rime/`；iOS: `Rime/` |
+| `files/rime/lua/cangjie5_comment.lua` | 含 z 时显示完整字根注释（Lua filter） | Mac: `~/Library/Rime/lua/`；iOS: `Rime/lua/` |
+| `files/hamster/hamster_keyboards.yaml` | 仓颉键盘布局（iOS Hamster） | iOS: `Rime/hamster_keyboards.yaml` |
+| `files/hamster/hamster_color_schemas.yaml` | 配色方案（iOS Hamster） | iOS: `Rime/hamster_color_schemas.yaml` |
+| `files/hamster/hamster.custom.yaml` | Hamster 综合配置快照（含配色+键盘+useKeyboardType） | iOS: `Rime/hamster.custom.yaml` |
 
-### 2.2 Mac（Squirrel / Rime）
-- 复制到 `~/Library/Rime/`：
-  - `cangjie5_8105.dict.yaml`
-  - `cangjie5.custom.yaml`
-  - `lua/cangjie5_comment.lua`
-- 清理 `~/Library/Rime/build/` 中 cangjie5 旧构建产物后重新部署
+> 注意：`hamster.*` 文件是 iOS 仓输入法专用，Mac（Squirrel）不需要。
 
 ---
 
-## 3. 最终文件（本仓库快照）
+## 3. 核心配置（可直接复用）
 
-```text
-files/
-  rime/
-    cangjie5.custom.yaml          # Rime 方案补丁（手机/Mac 通用）
-    cangjie5_8105.dict.yaml       # 8105 仓颉5码表（按字频）
-    lua/
-      cangjie5_comment.lua        # 含 z 时显示完整字根注释
-  hamster/
-    hamster_keyboards.yaml        # iOS 仓输入法键盘布局（仓颉）
-    hamster_color_schemas.yaml    # iOS 仓输入法配色方案
-    hamster.custom.yaml           # iOS 仓输入法综合配置快照
-```
+### 3.1 `cangjie5.custom.yaml`（关键点）
 
----
-
-## 4. 核心配置说明（Why / How）
-
-### 4.1 为什么用 8105 子集
-- 全量仓颉5单字很多（约 7.5 万字级别），通配展开后 prism 体积会明显膨胀。
-- 用户目标是“漏码可查到常用字”，因此采用 **通用规范汉字 8105** 子集（实现上由 8105 词表字符集过滤得到 8,060 字 / 8,773 条编码记录）。
-- 效果（手机实测）：`cangjie5_8105.prism.bin` 从约 7.46MB 降到约 1.03MB（同方案开启 z 通配时）。
-
-### 4.2 通配（z）规则
-在 `cangjie5.custom.yaml` 中通过 `speller/algebra` 添加 derive 规则（只替换 1 个中间码段，非首码）：
-
-- 2码：`x z`
-- 3码：`x z x` / `x x z`
-- 4码：`x z x x` / `x x z x` / `x x x z`
-- 5码：`x z x x x` / `x x z x x` / `x x x z x` / `x x x x z`（按当前规则覆盖情况）
-
-当前实际规则（与仓库文件一致）：
-- `derive/^([^z]{1})[^z]+([^z]{1})$/$1z$2/`
-- `derive/^([^z]{1})[^z]+([^z]{2})$/$1z$2/`
-- `derive/^([^z]{1})[^z]+([^z]{3})$/$1z$2/`
-- `derive/^([^z]{2})[^z]+([^z]{1})$/$1z$2/`
-- `derive/^([^z]{2})[^z]+([^z]{2})$/$1z$2/`
-- `derive/^([^z]{3})[^z]+([^z]{1})$/$1z$2/`
-
-说明：这是“同方案内联通配”方案（用户选的 1 号方案），不是独立 `cangjie5_wildcard` 前缀方案。
-
-### 4.3 排序策略（固定字频）
-- `translator/enable_sentence: false`
-- `translator/enable_user_dict: false`
-- `translator/enable_encoder: false`
-- `translator/encode_commit_history: false`
-- 词典 `sort: by_weight`，候选按大陆字频权重固定排序
-
-### 4.4 含 z 时显示完整字根
-- 通过 `lua_filter@*cangjie5_comment` 实现
-- 含 `z`：注释显示 `后续字根提示〔完整字根〕`（若有后续提示）
-- 不含 `z`：不改写注释（保留 Rime 原本后续字根提示）
-- 依赖：`rime_api.get_user_data_dir()` 可读取 `cangjie5_8105.dict.yaml`（或回退 `cangjie5.dict.yaml`）
-
-### 4.5 反查关闭（重要排错点）
-现象：Mac 上出现“繁体字混入/字序看起来不对”。  
-根因：仓颉5原生 `reverse_lookup_translator`（拼音反查）仍启用，导致候选混入反查结果。  
-处理：在 `cangjie5.custom.yaml` 显式覆盖：
+- 使用 8105 词典：`translator/dictionary: cangjie5_8105`
+- 关闭动态调频：`enable_sentence/user_dict/encoder/encode_commit_history = false`
+- 保留补全：`enable_completion: true`
+- 开启提示：`spelling_hints: 5`
+- 注释字根映射：`comment_format`（a~z -> 日月金木…）
+- z 通配（6 条 derive 规则）
+- Lua 过滤器：`lua_filter@*cangjie5_comment`
+- 关闭反查（关键）：
 
 ```yaml
 engine/translators:
@@ -111,72 +79,130 @@ engine/translators:
   - table_translator
 ```
 
-（不包含 `reverse_lookup_translator`）
+### 3.2 z 通配规则（当前版本）
+
+```yaml
+speller/algebra:
+  - 'derive/^([^z]{1})[^z]+([^z]{1})$/$1z$2/'
+  - 'derive/^([^z]{1})[^z]+([^z]{2})$/$1z$2/'
+  - 'derive/^([^z]{1})[^z]+([^z]{3})$/$1z$2/'
+  - 'derive/^([^z]{2})[^z]+([^z]{1})$/$1z$2/'
+  - 'derive/^([^z]{2})[^z]+([^z]{2})$/$1z$2/'
+  - 'derive/^([^z]{3})[^z]+([^z]{1})$/$1z$2/'
+```
+
+### 3.3 Lua 注释逻辑（`cangjie5_comment.lua`）
+- 读取 `cangjie5_8105.dict.yaml`（找不到则回退 `cangjie5.dict.yaml`）建立“字 -> 编码”映射
+- 仅当输入包含 `z` 时改写注释为：`后续提示〔完整字根〕`
+- 不含 `z` 时原样放行候选（保留默认后续字根提示）
 
 ---
 
-## 5. 恢复/复用步骤（Recovery）
+## 4. 恢复步骤（Mac / iPhone）
 
-### 5.1 Mac（Squirrel）
-1. 备份 `~/Library/Rime/`
-2. 复制本仓库 `files/rime/` 下文件到 `~/Library/Rime/`
-3. 删除 `~/Library/Rime/build/` 中旧的 `cangjie5*` 构建产物（至少 cangjie5 / cangjie5_8105）
-4. 重新部署（可用命令）：
-   ```bash
-   "/Library/Input Methods/Squirrel.app/Contents/MacOS/Squirrel" --reload
-   ```
-5. 验证：输入 `a z`（含 z）应显示完整字根注释；输入 `k` 不应混入拼音反查繁体候选
+## 4.1 Mac（Squirrel / 鼠须管）
 
-### 5.2 iPhone（仓输入法 Hamster）
-1. 备份 Rime 目录（Hamster 内置备份或 Wi‑Fi 拷贝）
-2. 复制本仓库 `files/rime/` 到手机 `Rime/`
-3. （如需同款键盘/配色）再复制 `files/hamster/` 对应文件到手机 `Rime/`
-4. 清理 `Rime/build/` 中 `cangjie5*` / `cangjie5_8105*` 构建产物
-5. 在仓输入法中执行“RIME 重新部署”
-6. 键盘布局选择“仓颉”（`keyboard.useKeyboardType: "仓颉"`）
+### 复制文件
+```bash
+cp files/rime/cangjie5.custom.yaml ~/Library/Rime/
+cp files/rime/cangjie5_8105.dict.yaml ~/Library/Rime/
+mkdir -p ~/Library/Rime/lua
+cp files/rime/lua/cangjie5_comment.lua ~/Library/Rime/lua/
+```
 
----
+### 清理旧构建缓存（建议）
+```bash
+cd ~/Library/Rime/build
+rm -f cangjie5.prism.bin cangjie5.reverse.bin cangjie5.schema.yaml cangjie5.table.bin \
+      cangjie5_8105.prism.bin cangjie5_8105.reverse.bin cangjie5_8105.table.bin cangjie5_8105.schema.yaml
+```
 
-## 6. 手机端操作备注（本次实际方式）
+### 重新部署
+```bash
+"/Library/Input Methods/Squirrel.app/Contents/MacOS/Squirrel" --reload
+```
 
-- 通过仓输入法 Wi‑Fi 上传（FileBrowser 风格接口）访问手机 `Rime/` 目录进行上传/删除。
-- 本次会话中手机地址示例：`http://192.168.101.4/`（局域网临时地址，可能变化）。
-- 若 Wi‑Fi 上传端口/页面关闭，需在手机上重新打开“Wi‑Fi 上传方案”。
+## 4.2 iPhone（仓输入法 / Hamster）
 
----
+### 复制文件（到手机 `Rime/`）
+- `files/rime/cangjie5.custom.yaml` -> `Rime/cangjie5.custom.yaml`
+- `files/rime/cangjie5_8105.dict.yaml` -> `Rime/cangjie5_8105.dict.yaml`
+- `files/rime/lua/cangjie5_comment.lua` -> `Rime/lua/cangjie5_comment.lua`
+- （可选）`files/hamster/hamster_keyboards.yaml` -> `Rime/hamster_keyboards.yaml`
+- （可选）`files/hamster/hamster_color_schemas.yaml` -> `Rime/hamster_color_schemas.yaml`
+- （可选）`files/hamster/hamster.custom.yaml` -> `Rime/hamster.custom.yaml`
 
-## 7. 已知问题与结论（Troubleshooting）
+### 清理构建缓存（建议）
+删除 `Rime/build/` 中：
+- `cangjie5_8105.prism.bin`
+- `cangjie5_8105.reverse.bin`
+- `cangjie5_8105.table.bin`
+- `cangjie5.schema.yaml`
 
-### 7.1 `speller/wildcard` 原生方案（失败）
-- 尝试过在 schema 中启用 `speller/wildcard: '*'/'z'` 并重建。
-- 结果：可部署，但输入 `a*` 无候选。
-- 结论：当前方案/引擎组合下不可用（与 rime-cangjie 相关 issue 结论一致：需 prism lookup 层支持）。
-
-### 7.2 Lua 过滤器不生效（Hamster）
-- 现象：`TEST` 注释不出现。
-- 原因：Lua 写法/挂载方式不匹配。
-- 解决：改为 `lua_filter@*cangjie5_comment` + 模块式 `M.init / M.func`（与 flypy 风格一致），生效。
-
-### 7.3 “码表乱了/繁体混入”（Mac）
-- 现象：`k` 出现 `開` 等不该出现的繁体候选，且字序异常。
-- 原因：误回滚配置后重新启用了 `reverse_lookup_translator`（拼音反查混入）。
-- 解决：再次关闭反查并重新部署。
-
-### 7.4 键盘高度（Hamster 自定义键盘）
-- 现象：修改 `rowHeight` 后视觉变化不明显/无效。
-- 结论：该版本对自定义键盘 `rowHeight` 支持不稳定（按内置格式试过仍不生效）；键盘布局已加载，但高度可能由 App 默认规则控制。
-
-### 7.5 真背景图皮肤包（未采用）
-- 尝试过基于手机现有皮肤包结构做“森林背景图”皮肤包，背景生效但会引入原皮肤布局/版权信息，不适合当前仓颉布局。
-- 当前采用：**仓颉森林男生风配色方案**（无背景图）。
+### 重新部署
+- 在仓输入法 App 内执行：**RIME 重新部署**
+- 如使用本仓库键盘布局，确认键盘方案选择为 **“仓颉”**
 
 ---
 
-## 8. 给 AI 的快速恢复提示（Short prompt）
+## 5. 验证清单
 
-当用户说“恢复我那套仓颉 z 通配 + 8105 固定字频 + 含 z 显示完整字根 + 关闭反查”时，优先检查：
-- `cangjie5.custom.yaml` 是否包含：`translator/dictionary: cangjie5_8105`、6 条 z derive、`engine/translators` 仅 `punct_translator/table_translator`、`lua_filter@*cangjie5_comment`
-- `lua/cangjie5_comment.lua` 是否为模块式 `M.init/M.func`
-- `cangjie5_8105.dict.yaml` 是否为 `sort: by_weight`
-- 是否清理了 `build/` 中旧的 `cangjie5*` 后重新部署
+### 5.1 方案/码表
+- [ ] 输入 `a z`（含 z）可出候选，且候选注释显示完整字根（如 `日月`）
+- [ ] 输入不含 `z` 时仍有后续字根提示（不被清空）
+- [ ] `k` 的精确码首位应为 `大`（而不是反查混入的繁体杂项）
+- [ ] 不应出现拼音反查导致的繁体混入（如“输入 k 出现 開”这类异常）
 
+### 5.2 8105 子集效果
+- [ ] 常用简体字可正常输入
+- [ ] 生僻字/非常用繁体明显减少（符合 8105 子集预期）
+
+### 5.3 Hamster 键盘（如已同步）
+- [ ] 键盘显示“仓颉”布局（字根主显、字母下方副显）
+- [ ] 空格左右滑动可移动光标
+- [ ] 逗号上滑输出句号
+- [ ] 退格上滑“重输”
+
+---
+
+## 6. 排错记录（本次实际踩坑）
+
+### 6.1 `speller/wildcard` 原生方案不可用
+- 尝试：在 schema 里配置 `wildcard: '*'` / `z`
+- 现象：可部署但无候选
+- 结论：当前方案/引擎组合下不可用，改用 `speller/algebra + derive` 替代
+
+### 6.2 Lua 过滤器一开始不生效
+- 现象：测试 `TEST` 注释不出现
+- 原因：Lua 写法/挂载方式不匹配 Hamster 当前环境
+- 解决：改为 `lua_filter@*cangjie5_comment` + 模块式 `M.init / M.func`
+
+### 6.3 Mac 出现繁体混入/字序异常
+- 现象：`k` 出现 `開` 等候选，且字序与手机不一致
+- 原因：`reverse_lookup_translator`（拼音反查）启用，混入候选
+- 解决：在 `cangjie5.custom.yaml` 中显式只保留 `punct_translator` + `table_translator`
+
+### 6.4 Mac 配置被误回滚（本次真实失误）
+- 现象：刚修好又“乱了”
+- 原因：回滚自动上屏测试时误用了旧备份，把反查又打开了
+- 解决：重新关闭反查并更新备份文件
+
+### 6.5 Hamster 自定义键盘高度 `rowHeight` 不稳定
+- 现象：改了 `rowHeight` 但视觉无明显变化
+- 结论：该版本对自定义键盘高度字段支持不稳定（不作为可靠开关）
+
+---
+
+## 7. AI 快速恢复指令
+
+给 AI 的一句话版本：
+
+> “请恢复仓颉5这套配置：8105 子集词典 + z 漏码 derive 通配 + 固定字频排序 + 含 z 显示完整字根 Lua 注释 + 关闭 reverse_lookup 反查；同步到 Mac ~/Library/Rime 和 iOS Rime，并清理 build 后重新部署。”
+
+AI 检查重点：
+- `cangjie5.custom.yaml` 是否有 `translator/dictionary: cangjie5_8105`
+- 是否有 6 条 z `derive` 规则
+- 是否关闭了反查（`engine/translators` 只有 punct/table）
+- 是否挂了 `lua_filter@*cangjie5_comment`
+- `lua/cangjie5_comment.lua` 是否为 `M.init/M.func` 模块式
+- 是否清理了旧 `cangjie5*` build 产物后重新部署
