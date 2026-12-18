@@ -1,4 +1,5 @@
 patch:
+  menu/page_size: 5
   translator/dictionary: cangjie5_8105
   translator/enable_sentence: false
   translator/enable_user_dict: false

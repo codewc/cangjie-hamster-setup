@@ -32,6 +32,11 @@
   - 支持 1 个漏码位（中间位，不替首码）
   - 同方案内联生效（输入时直接混合候选）
 - 反查：**关闭** `reverse_lookup_translator`（避免拼音反查混入候选、影响字序）
+- 第一页：固定 `menu/page_size: 5`
+- 完整码常用字优先（Lua filter）：
+  - 仅对**不含 `z`** 且输入串恰好等于完整编码的输入生效
+  - 前 5000 常用字中，完整码命中且**不在第一页**的字，按权重补到第一页末尾，挤掉原第一页尾部等量候选
+  - 完整码命中且已在第一页的字位置不动；生僻字不参与；`z` 输入不参与
 - 注释显示（Lua）：
   - 输入**包含 `z`**：显示 `后续字根提示〔完整字根〕`（或完整字根）
   - 输入**不包含 `z`**：保留 Rime 默认后续字根提示
@@ -54,7 +59,7 @@
 |---|---|---|---:|---|
 | `files/rime/cangjie5.custom.yaml` | `~/Library/Rime/cangjie5.custom.yaml` | `Rime/cangjie5.custom.yaml` | 是 | 仓颉5 方案补丁（词典/通配/排序/注释/关反查） |
 | `files/rime/cangjie5_8105.dict.yaml` | `~/Library/Rime/cangjie5_8105.dict.yaml` | `Rime/cangjie5_8105.dict.yaml` | 是 | 8105 子集仓颉码表（按字频） |
-| `files/rime/lua/cangjie5_comment.lua` | `~/Library/Rime/lua/cangjie5_comment.lua` | `Rime/lua/cangjie5_comment.lua` | 是 | 含 z 时显示完整字根注释（Lua filter） |
+| `files/rime/lua/cangjie5_comment.lua` | `~/Library/Rime/lua/cangjie5_comment.lua` | `Rime/lua/cangjie5_comment.lua` | 是 | 含 z 显示完整字根注释 + 完整码常用字第一页补位（Lua filter） |
 | `files/hamster/hamster_keyboards.yaml` | （不需要） | `Rime/hamster_keyboards.yaml` | 否 | iOS 仓颉键盘布局 |
 | `files/hamster/hamster_color_schemas.yaml` | （不需要） | `Rime/hamster_color_schemas.yaml` | 否 | iOS 配色方案 |
 | `files/hamster/hamster.custom.yaml` | （不需要） | `Rime/hamster.custom.yaml` | 否 | iOS Hamster 综合配置快照 |
@@ -69,6 +74,7 @@
 | `prism` 体积（手机，开启 z 通配） | ~7.46 MB (`cangjie5.prism.bin`) | ~0.98~1.03 MB (`cangjie5_8105.prism.bin`) | 体积显著下降 |
 | `table` 体积（手机） | ~1.84 MB | ~0.23~0.24 MB | 词典缩小带来构建产物缩小 |
 | 排序 | 原始/可能受动态调频影响 | 固定按大陆字频（`sort: by_weight`） | 更稳定可预期 |
+| 第一页排序 | 仅按字频 | 完整码常用字不在第一页时补到页尾（同权重按码表顺序） | 第一页固定 5 字；前 5000 常用字；生僻字与 `z` 输入不参与 |
 | 漏码输入 | 原生 `speller/wildcard` 不可用 | `z` 通配（derive 规则）可用 | 同方案内联混合候选 |
 | 反查混入 | 可能出现拼音反查候选 | 已关闭反查 | 解决 `k` 出现 `開` 等混入问题 |
 
@@ -80,6 +86,7 @@
 
 | 配置项 | 本次设置 | 原因 |
 |---|---|---|
+| `menu/page_size` | `5` | 固定第一页候选数为 5，与 Lua 完整码优先规则一致 |
 | `translator/dictionary` | `cangjie5_8105` | 使用 8105 常用字子集，减少候选噪音与构建体积 |
 | `translator/enable_sentence` | `false` | 单字方案，不需要句子组成 |
 | `translator/enable_user_dict` | `false` | 固定排序，避免候选随使用习惯漂移 |
@@ -106,8 +113,12 @@ speller/algebra:
 
 ### 3.3 Lua 注释逻辑（`cangjie5_comment.lua`）
 - 读取 `cangjie5_8105.dict.yaml`（找不到则回退 `cangjie5.dict.yaml`）建立“字 -> 编码”映射
+- 启动时按权重取前 5000 字作为常用字集合；同权重按码表原顺序稳定排序
 - 仅当输入包含 `z` 时改写注释为：`后续提示〔完整字根〕`
-- 不含 `z` 时原样放行候选（保留默认后续字根提示）
+- 不含 `z` 且输入串恰好等于某个完整编码时：
+  - 第一页 5 个候选中已有的字位置不动
+  - 完整码命中的常用字若不在第一页，按权重追加到第一页末尾，挤掉原页尾候选
+  - 生僻字不参与上述补位
 
 ---
 

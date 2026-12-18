@@ -1,5 +1,8 @@
 local M = {}
 
+local PAGE_SIZE = 5
+local COMMON_LIMIT = 5000
+
 local radical_map = {
   a="日", b="月", c="金", d="木", e="水", f="火", g="土", h="竹",
   i="戈", j="十", k="大", l="中", m="一", n="弓", o="人", p="心",
@@ -21,6 +24,7 @@ local function load_dict(path)
   local file = io.open(path, "r")
   if not file then return nil end
   local map = {}
+  local order = {}
   local in_body = false
   for line in file:lines() do
     if in_body then
@@ -33,6 +37,7 @@ local function load_dict(path)
         local w = tonumber(weight) or 0
         if not map[text] then
           map[text] = { {code=c, weight=w} }
+          order[#order+1] = text
         else
           table.insert(map[text], {code=c, weight=w})
         end
@@ -42,7 +47,37 @@ local function load_dict(path)
     end
   end
   file:close()
-  return map
+  return map, order
+end
+
+local function build_common_set(map, order, limit)
+  if not map or not order then return {} end
+  local list = {}
+  for i = 1, #order do
+    local text = order[i]
+    local entries = map[text]
+    if entries and #entries > 0 then
+      list[#list+1] = { text = text, weight = entries[1].weight or 0, idx = i }
+    end
+  end
+  table.sort(list, function(a, b)
+    if a.weight ~= b.weight then return a.weight > b.weight end
+    return a.idx < b.idx
+  end)
+  local set = {}
+  local n = math.min(limit, #list)
+  for i = 1, n do
+    set[list[i].text] = true
+  end
+  return set
+end
+
+local function has_exact_code(entries, input)
+  if not entries or not input or input == "" then return false end
+  for _, e in ipairs(entries) do
+    if e.code == input then return true end
+  end
+  return false
 end
 
 -- check if input matches code as prefix; 'z' in input matches 1+ chars in code
@@ -102,10 +137,17 @@ end
 
 function M.init(env)
   local dir = rime_api.get_user_data_dir()
-  env.code_map = load_dict(dir .. "/cangjie5_8105.dict.yaml")
-  if not env.code_map then
-    env.code_map = load_dict(dir .. "/cangjie5.dict.yaml")
+  local map, order = load_dict(dir .. "/cangjie5_8105.dict.yaml")
+  if not map then
+    map, order = load_dict(dir .. "/cangjie5.dict.yaml")
   end
+  env.code_map = map or {}
+  env.common_set = build_common_set(env.code_map, order or {}, COMMON_LIMIT)
+  local char_order = {}
+  for i = 1, #(order or {}) do
+    char_order[order[i]] = i
+  end
+  env.char_order = char_order
 end
 
 function M.func(input, env)
@@ -129,10 +171,54 @@ function M.func(input, env)
     items[#items+1] = {cand = cand, w = w, idx = i, entry = e}
   end
 
+  local char_order = env.char_order or {}
   table.sort(items, function(a, b)
     if a.w ~= b.w then return a.w > b.w end
+    local oa = char_order[a.cand.text] or math.huge
+    local ob = char_order[b.cand.text] or math.huge
+    if oa ~= ob then return oa < ob end
     return a.idx < b.idx
   end)
+
+  -- For complete codes without 'z': keep common exact-match chars that are
+  -- already on page 1 where they are, and append the missing ones (weight
+  -- order) to the end of page 1, evicting the tail of the original page 1.
+  if not has_z and inp ~= "" then
+    local common = env.common_set or {}
+    local page_n = math.min(PAGE_SIZE, #items)
+    local page_set = {}
+    for j = 1, page_n do
+      page_set[items[j].cand.text] = true
+    end
+    local promoted = {}
+    for _, it in ipairs(items) do
+      local text = it.cand.text
+      if common[text] and not page_set[text] and has_exact_code(cmap[text], inp) then
+        promoted[#promoted+1] = it
+      end
+    end
+    if #promoted > 0 then
+      local keep_count = math.max(0, PAGE_SIZE - #promoted)
+      if keep_count > #items then keep_count = #items end
+      local promoted_set = {}
+      for _, it in ipairs(promoted) do
+        promoted_set[it] = true
+      end
+      local ordered = {}
+      for j = 1, keep_count do
+        ordered[#ordered+1] = items[j]
+      end
+      for _, it in ipairs(promoted) do
+        ordered[#ordered+1] = it
+      end
+      for j = keep_count + 1, #items do
+        if not promoted_set[items[j]] then
+          ordered[#ordered+1] = items[j]
+        end
+      end
+      items = ordered
+    end
+  end
 
   for _, it in ipairs(items) do
     local cand = it.cand
